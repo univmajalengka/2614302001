@@ -1,0 +1,59 @@
+TUGAS : MENANGANI ERROR DI APLIKASI (Formulir Pendaftaran Siswa Baru)
+Mata Kuliah : Pengembangan Aplikasi Berbasis Web (PABW)
+Nama        : Letyan Liani
+NPM         : 2614302001
+Kelas       : 3C
+
+======================================================================
+1. IDENTIFIKASI ERROR DAN CARA MEMPERBAIKINYA
+======================================================================
+
+A. File: proses-pendaftaran-2.php (Kesalahan Penulisan Variabel)
+   - Baris Kode Salah : sekolah = $_POST['sekolah_asal'];
+   - Cara Perbaikan   : Menambahkan tanda dolar ($) di awal nama variabel sesuai aturan sintaks PHP menjadi:
+                        $sekolah = $_POST['sekolah_asal'];
+
+B. File: proses-pendaftaran-2.php (Kesalahan Ketik / Typo Nama File Redirect)
+   - Baris Kode Salah : header('Location: indek.ph?status=gagal');
+   - Cara Perbaikan   : Memperbaiki ejaan nama file tujuan pengalihan halaman menjadi:
+                        header('Location: index.php?status=gagal');
+
+C. File: koneksi.php (Ketidaksesuaian Password Database)
+   - Baris Kode Salah : $password = "12345";
+   - Cara Perbaikan   : Mengosongkan isi string password agar sesuai dengan konfigurasi default user 'root' pada server MySQL lokal:
+                        $password = "";
+
+D. File: Form-daftar.php (Struktur HTML5 & Konvensi Penamaan File)
+   - Baris Kode Salah : <DOCTYPE > serta penamaan file diawali huruf kapital ('Form-daftar.php').
+   - Cara Perbaikan   : Melengkapi deklarasi menjadi <!DOCTYPE html> dan menyeragamkan nama file menggunakan huruf kecil semua (form-daftar.php) agar tidak bermasalah pada server berbasis Linux yang bersifat case-sensitive.
+
+E. File: proses-pendaftaran-2.php (Penerapan Best Practices & Keamanan SQL Injection)
+   - Baris Kode Salah : $sql = "INSERT INTO calon_siswa (...) VALUE ('$nama', ...)";
+   - Cara Perbaikan   : Menggunakan Prepared Statements (mysqli_prepare, mysqli_stmt_bind_param, dan mysqli_stmt_execute) untuk mencegah celah keamanan SQL Injection.
+
+F. Alur Halaman: File index.php Belum Tersedia
+   - Masalah          : Program mengarahkan pengguna ke index.php setelah proses penyimpanan selesai, tetapi file index.php belum ada.
+   - Cara Perbaikan   : Membuat file index.php untuk menangkap parameter $_GET['status'] dan menampilkan notifikasi status pendaftaran.
+
+======================================================================
+2. URAIAN ERROR MESSAGE DAN PENJELASANNYA
+======================================================================
+
+1. Error Message:
+   Parse error: syntax error, unexpected token "=" in .../proses-pendaftaran-2.php on line 11
+   - Penjelasan:
+     Pesan error ini muncul pada tahap pembacaan sintaks (parsing) PHP sebelum program dieksekusi. Di dalam PHP, setiap variabel wajib diawali dengan karakter '$'. Karena variabel 'sekolah' ditulis tanpa tanda '$', PHP menganggapnya sebagai konstanta tidak valid yang tidak boleh langsung diberi nilai menggunakan operator '=', sehingga eksekusi program langsung dihentikan.
+
+2. Error Message:
+   Fatal error: Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: YES)
+   - Penjelasan:
+     Pesan error ini berasal dari ekstensi mysqli saat fungsi mysqli_connect() mencoba terhubung ke server MySQL. Server menolak permintaan koneksi karena kredensial autentikasi tidak cocok—kode mengirimkan kata sandi "12345" (using password: YES), sedangkan akun 'root' pada server lokal tidak menggunakan kata sandi (kosong).
+
+3. Error Message:
+   Not Found - The requested URL was not found on this server (HTTP 404)
+   - Penjelasan:
+     Pesan ini muncul dari server web Apache setelah fungsi header('Location: index.php?status=sukses') atau header('Location: indek.ph?status=gagal') dijalankan, tetapi file tujuan tidak ditemukan di dalam folder proyek (baik karena salah ketik 'indek.ph' maupun karena file 'index.php' belum dibuat).
+
+4. Dampak Struktur HTML Tidak Valid (Quirks Mode):
+   - Penjelasan:
+     Penulisan <DOCTYPE > yang tidak lengkap tidak memunculkan pesan error PHP di layar, tetapi membuat browser merender halaman menggunakan mode kompatibilitas lama (Quirks Mode) yang melanggar standar W3C HTML5.
