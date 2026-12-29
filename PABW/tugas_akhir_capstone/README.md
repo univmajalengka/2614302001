@@ -40,7 +40,6 @@ Website informatif, dinamis, dan responsif berbasis PHP dan MySQL yang dikembang
 - PHP
 - MySQL / MariaDB
 - InfinityFree
-- Git & GitHub
 
 ## Struktur Direktori
 ```text
